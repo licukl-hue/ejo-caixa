@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>EJO — Caixa do Grupo</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Arial, sans-serif; background: #f0f4f8; min-height: 100vh; padding: 24px 16px; color: #1a1a1a; }
+  .container { max-width: 600px; margin: 0 auto; }
+
+  h1 { font-size: 20px; font-weight: 700; color: #1A3A5C; margin-bottom: 4px; }
+  .subtitle { font-size: 13px; color: #666; margin-bottom: 24px; }
+
+  .card { background: #fff; border-radius: 12px; border: 1px solid #e0e0e0; padding: 20px; margin-bottom: 16px; }
+  .card-title { font-size: 11px; font-weight: 700; color: #888; text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 16px; }
+
+  label { display: block; font-size: 13px; color: #444; margin-bottom: 4px; margin-top: 12px; }
+  label:first-of-type { margin-top: 0; }
+  input, select, textarea {
+    width: 100%; padding: 9px 12px; border: 1px solid #ccc; border-radius: 8px;
+    font-size: 14px; color: #1a1a1a; background: #fff; outline: none;
+    transition: border-color 0.15s;
+  }
+  input:focus, select:focus { border-color: #2E6DA4; }
+
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  .nova-cat-box { background: #fff8e1; border: 1px solid #ffe082; border-radius: 8px; padding: 10px 14px; margin-top: 10px; font-size: 13px; color: #7a5c00; }
+
+  .preview { background: #f7f9fc; border: 1px solid #d0dce8; border-radius: 8px; padding: 14px; margin: 16px 0 0; }
+  .preview-title { font-size: 11px; font-weight: 700; color: #888; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 10px; }
+  .preview-row { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid #e8eef4; font-size: 13px; }
+  .preview-row:last-child { border-bottom: none; }
+  .preview-label { color: #666; }
+  .preview-val { font-weight: 600; text-align: right; max-width: 60%; }
+  .saida { color: #c0392b; }
+  .entrada { color: #1a7a3c; }
+
+  .btn { width: 100%; padding: 12px; border: none; border-radius: 8px; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 16px; transition: background 0.15s; }
+  .btn-primary { background: #2E6DA4; color: #fff; }
+  .btn-primary:hover { background: #1A3A5C; }
+  .btn-primary:disabled { background: #9ab8d4; cursor: not-allowed; }
+
+  .status { margin-top: 12px; padding: 11px 14px; border-radius: 8px; font-size: 13px; font-weight: 500; display: none; align-items: center; gap: 8px; }
+  .status.show { display: flex; }
+  .s-ok { background: #e8f5e9; color: #1b5e20; border: 1px solid #a5d6a7; }
+  .s-err { background: #ffebee; color: #b71c1c; border: 1px solid #ef9a9a; }
+  .s-loading { background: #fff8e1; color: #7a5c00; border: 1px solid #ffe082; }
+
+  .hist-card { background: #fff; border-radius: 12px; border: 1px solid #e0e0e0; padding: 20px; display: none; }
+  .hist-item { padding: 8px 0; border-bottom: 1px solid #eee; }
+  .hist-item:last-child { border-bottom: none; }
+  .hist-top { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; }
+  .hist-sub { font-size: 11px; color: #888; margin-top: 2px; }
+
+  .logo { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
+  .logo-icon { width: 40px; height: 40px; background: #1A3A5C; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 20px; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="logo">
+    <div class="logo-icon">💰</div>
+    <div>
+      <h1>EJO — Caixa do Grupo</h1>
+      <p class="subtitle">Lançamentos direto no Google Sheets</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <p class="card-title">📋 Novo lançamento</p>
+
+    <div class="row2">
+      <div>
+        <label>Data</label>
+        <input type="date" id="f-data" />
+      </div>
+      <div>
+        <label>Tipo</label>
+        <select id="f-tipo">
+          <option value="Saída">Saída</option>
+          <option value="Entrada">Entrada</option>
+        </select>
+      </div>
+    </div>
+
+    <label>Descrição</label>
+    <input type="text" id="f-desc" placeholder="Ex: Impressão de Cartões para Sopa" />
+
+    <div class="row2">
+      <div>
+        <label>Categoria</label>
+        <select id="f-cat" onchange="verificarCategoria()">
+          <option>Atividades</option>
+          <option>Alimentação</option>
+          <option>Material</option>
+          <option>Transporte</option>
+          <option>Infraestrutura</option>
+          <option selected>Comunicação</option>
+          <option>Pastoral</option>
+          <option>Arrecadação</option>
+          <option>Outros</option>
+          <option value="__nova__">+ Nova categoria...</option>
+        </select>
+      </div>
+      <div>
+        <label>Valor (R$)</label>
+        <input type="number" id="f-valor" placeholder="0.00" step="0.01" min="0" />
+      </div>
+    </div>
+
+    <div id="nova-cat-area" style="display:none;">
+      <div class="nova-cat-box">
+        ⚠️ Nova categoria — será cadastrada automaticamente na aba <strong>Categorias</strong>.
+      </div>
+      <div class="row2" style="margin-top:10px;">
+        <div>
+          <label>Nome da categoria</label>
+          <input type="text" id="f-nova-cat" placeholder="Ex: Sacramentos" />
+        </div>
+        <div>
+          <label>Descrição</label>
+          <input type="text" id="f-nova-cat-desc" placeholder="Ex: Missas, batismos..." />
+        </div>
+      </div>
+    </div>
+
+    <div class="row2">
+      <div>
+        <label>Responsável</label>
+        <input type="text" id="f-resp" placeholder="Nome de quem pagou" />
+      </div>
+      <div>
+        <label>Comprovante / Obs.</label>
+        <input type="text" id="f-obs" placeholder="PIX #001, NF 123..." />
+      </div>
+    </div>
+
+    <div class="preview" id="preview" style="display:none;">
+      <p class="preview-title">Resumo antes de lançar</p>
+      <div class="preview-row"><span class="preview-label">Data</span><span class="preview-val" id="pv-data">—</span></div>
+      <div class="preview-row"><span class="preview-label">Descrição</span><span class="preview-val" id="pv-desc">—</span></div>
+      <div class="preview-row"><span class="preview-label">Categoria</span><span class="preview-val" id="pv-cat">—</span></div>
+      <div class="preview-row"><span class="preview-label">Tipo</span><span class="preview-val" id="pv-tipo">—</span></div>
+      <div class="preview-row"><span class="preview-label">Valor</span><span class="preview-val" id="pv-valor">—</span></div>
+      <div class="preview-row"><span class="preview-label">Responsável</span><span class="preview-val" id="pv-resp">—</span></div>
+      <div class="preview-row"><span class="preview-label">Comprovante</span><span class="preview-val" id="pv-obs">—</span></div>
+    </div>
+
+    <button class="btn btn-primary" id="btn-lancar" onclick="lancar()">
+      ✈️ Lançar na planilha
+    </button>
+
+    <div class="status" id="lancar-status"></div>
+  </div>
+
+  <div class="hist-card" id="hist-area">
+    <p class="card-title">🕓 Lançados nesta sessão</p>
+    <div id="hist-lista"></div>
+  </div>
+
+</div>
+
+<script>
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyOgLFQRVR0HsHBq5k0OPsm_HCnFSzkTcZQc2HUowzZ6SDwNLvHzbEftmFXpVqfvV73/exec';
+let historico = [];
+
+(function init() {
+  const hoje = new Date();
+  document.getElementById('f-data').value = hoje.toISOString().split('T')[0];
+  ['f-data','f-desc','f-cat','f-tipo','f-valor','f-resp','f-obs'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('input', atualizarPreview);
+  });
+})();
+
+function verificarCategoria() {
+  const sel = document.getElementById('f-cat');
+  document.getElementById('nova-cat-area').style.display = sel.value === '__nova__' ? 'block' : 'none';
+  atualizarPreview();
+}
+
+function getCat() {
+  const sel = document.getElementById('f-cat');
+  return sel.value === '__nova__' ? document.getElementById('f-nova-cat').value.trim() : sel.value;
+}
+
+function atualizarPreview() {
+  const data  = document.getElementById('f-data').value;
+  const desc  = document.getElementById('f-desc').value;
+  const tipo  = document.getElementById('f-tipo').value;
+  const valor = parseFloat(document.getElementById('f-valor').value);
+  const resp  = document.getElementById('f-resp').value;
+  const obs   = document.getElementById('f-obs').value;
+  const cat   = getCat();
+
+  if (!desc && !valor) { document.getElementById('preview').style.display = 'none'; return; }
+  document.getElementById('preview').style.display = 'block';
+
+  const fmtData  = data ? new Date(data + 'T12:00:00').toLocaleDateString('pt-BR') : '—';
+  const fmtValor = !isNaN(valor) ? valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) : '—';
+
+  document.getElementById('pv-data').textContent  = fmtData;
+  document.getElementById('pv-desc').textContent  = desc || '—';
+  document.getElementById('pv-cat').textContent   = cat  || '—';
+  document.getElementById('pv-tipo').innerHTML    = `<span class="${tipo === 'Saída' ? 'saida' : 'entrada'}">${tipo}</span>`;
+  document.getElementById('pv-valor').textContent = fmtValor;
+  document.getElementById('pv-resp').textContent  = resp || '—';
+  document.getElementById('pv-obs').textContent   = obs  || '—';
+}
+
+function setStatus(tipo, msg) {
+  const el = document.getElementById('lancar-status');
+  el.className = 'status show ' + tipo;
+  el.innerHTML = msg;
+}
+
+async function lancar() {
+  const dataVal  = document.getElementById('f-data').value;
+  const desc     = document.getElementById('f-desc').value.trim();
+  const tipo     = document.getElementById('f-tipo').value;
+  const valorStr = document.getElementById('f-valor').value;
+  const resp     = document.getElementById('f-resp').value.trim();
+  const obs      = document.getElementById('f-obs').value.trim();
+  const cat      = getCat();
+  const isNova   = document.getElementById('f-cat').value === '__nova__';
+  const novaCatDesc = isNova ? document.getElementById('f-nova-cat-desc').value.trim() : '';
+
+  if (!dataVal || !desc || !valorStr || !cat) {
+    setStatus('s-err', '⚠️ Preencha data, descrição, categoria e valor.');
+    return;
+  }
+  const valor = parseFloat(valorStr);
+  if (isNaN(valor) || valor <= 0) { setStatus('s-err', '⚠️ Valor inválido.'); return; }
+
+  document.getElementById('btn-lancar').disabled = true;
+  setStatus('s-loading', '⏳ Enviando para a planilha...');
+
+  const fmtData = new Date(dataVal + 'T12:00:00').toLocaleDateString('pt-BR');
+  const payload = {
+    data: fmtData, descricao: desc, categoria: cat,
+    tipo, valor: valor.toString(), responsavel: resp, comprovante: obs,
+    novaCategoria: isNova ? cat : null,
+    descricaoCategoria: novaCatDesc
+  };
+
+  try {
+    const r = await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify(payload) });
+    const json = await r.json();
+    if (json.ok) {
+      setStatus('s-ok', `✅ Lançado na linha ${json.linha}! Planilha atualizada.`);
+      historico.unshift({ fmtData, desc, cat, tipo, valor });
+      renderHistorico();
+      limpar();
+      if (isNova) adicionarCatNoSelect(cat);
+    } else {
+      setStatus('s-err', '❌ Erro: ' + json.erro);
+    }
+  } catch(e) {
+    setStatus('s-err', '❌ Falha na conexão: ' + e.message);
+  }
+  document.getElementById('btn-lancar').disabled = false;
+}
+
+function adicionarCatNoSelect(nome) {
+  const sel = document.getElementById('f-cat');
+  const opt = document.createElement('option');
+  opt.value = nome; opt.textContent = nome;
+  sel.insertBefore(opt, sel.querySelector('option[value="__nova__"]'));
+  sel.value = nome;
+  document.getElementById('nova-cat-area').style.display = 'none';
+}
+
+function limpar() {
+  ['f-desc','f-valor','f-obs','f-nova-cat','f-nova-cat-desc'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('f-tipo').value = 'Saída';
+  document.getElementById('nova-cat-area').style.display = 'none';
+  document.getElementById('f-data').value = new Date().toISOString().split('T')[0];
+  document.getElementById('preview').style.display = 'none';
+}
+
+function renderHistorico() {
+  document.getElementById('hist-area').style.display = 'block';
+  document.getElementById('hist-lista').innerHTML = historico.slice(0, 5).map(h => {
+    const fmtV = h.valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    return `<div class="hist-item">
+      <div class="hist-top">
+        <span>${h.desc}</span>
+        <span class="${h.tipo === 'Saída' ? 'saida' : 'entrada'}">${fmtV}</span>
+      </div>
+      <div class="hist-sub">${h.fmtData} · ${h.cat} · ${h.tipo}</div>
+    </div>`;
+  }).join('');
+}
+</script>
+</body>
+</html>
